@@ -40,6 +40,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { BulkActions } from '@/components/reservations/BulkActions'
+import { NewYearFall, useNewYearSeason } from '@/components/reservations/NewYearVibes'
 import { LocationMultiSelect } from '@/components/filters/LocationMultiSelect'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Badge } from '@/components/ui/badge'
@@ -101,6 +102,7 @@ export default function ReservationsPage() {
   const restrictedBranchManager =
     hasRole('BranchManager' as any) && !hasRole('SuperAdmin' as any) && !elevatedOps
   const isRocketUser = isRocketScopedUser(user?.email)
+  const newYearSeason = useNewYearSeason()
   const { data: locations } = useLocations()
 
   const locationOptions = useMemo(() => {
@@ -269,6 +271,7 @@ export default function ReservationsPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/30 dark:from-slate-950 dark:via-blue-950/20 dark:to-indigo-950/20">
+      {newYearSeason && <NewYearFall />}
       <div className="p-6 space-y-6 max-w-7xl mx-auto">
         {/* Header */}
         <motion.div
@@ -421,8 +424,10 @@ export default function ReservationsPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
         >
-          <Card className="relative overflow-hidden border-2">
-            <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-transparent to-blue-500/5 opacity-50" />
+          <Card className={newYearSeason ? 'relative overflow-hidden border-2 border-red-400' : 'relative overflow-hidden border-2'}>
+            <div className={newYearSeason
+              ? 'absolute inset-0 bg-gradient-to-br from-red-500/10 via-transparent to-rose-500/10 opacity-70'
+              : 'absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-transparent to-blue-500/5 opacity-50'} />
             <CardHeader className="relative space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div className="flex items-center gap-4 flex-1 min-w-[280px]">
@@ -454,6 +459,7 @@ export default function ReservationsPage() {
                   <Button
                     variant={showAdvancedFilters ? 'default' : 'outline'}
                     onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+                    className={newYearSeason ? 'border-red-500 bg-red-600 text-white hover:bg-red-700 hover:text-white' : undefined}
                   >
                     <Filter className="mr-2 h-4 w-4" />
                     فلاتر متقدمة

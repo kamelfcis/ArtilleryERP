@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label'
 import { CalendarViewSwitcher } from '@/components/calendar/CalendarViewSwitcher'
 import { RESERVATION_STATUSES } from '@/lib/constants'
 import { formatUnitDisplayLabel, getStatusColor } from '@/lib/utils/calendar-helpers'
+import { useNewYearSeason } from '@/components/reservations/NewYearVibes'
 
 interface Props {
   filtersOpen: boolean
@@ -72,6 +73,7 @@ export function CalendarFilterSheet({
   setCurrentView,
   calendarRef,
 }: Props) {
+  const newYearSeason = useNewYearSeason()
   return (
     <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
       {/* FAB - Floating Action Button */}
@@ -84,7 +86,9 @@ export function CalendarFilterSheet({
         >
           <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.95 }}>
             <Button
-              className="h-14 w-14 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 text-white shadow-2xl hover:shadow-3xl transition-all border-2 border-white/20 backdrop-blur-md relative overflow-hidden group"
+              className={newYearSeason
+                ? 'h-14 w-14 rounded-2xl bg-gradient-to-br from-red-600 via-red-600 to-rose-700 hover:from-red-700 hover:via-red-700 hover:to-rose-800 text-white shadow-2xl hover:shadow-3xl transition-all border-2 border-white/20 backdrop-blur-md relative overflow-hidden group'
+                : 'h-14 w-14 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 text-white shadow-2xl hover:shadow-3xl transition-all border-2 border-white/20 backdrop-blur-md relative overflow-hidden group'}
               size="icon"
               title="فتح الفلاتر"
             >

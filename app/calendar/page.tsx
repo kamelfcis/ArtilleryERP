@@ -37,6 +37,7 @@ import { formatCurrency } from '@/lib/utils'
 import { useCalendarFilters } from '@/contexts/CalendarFilterContext'
 import '@/app/calendar/calendar-styles.css'
 import { CalendarFilterSheet } from '@/components/calendar/CalendarFilterSheet'
+import { CalendarNewYearFrame, NewYearFall, useNewYearSeason } from '@/components/reservations/NewYearVibes'
 import FullCalendarWidget from '@/components/calendar/FullCalendarWidget'
 import { formatUnitDisplayLabel, getStatusColor } from '@/lib/utils/calendar-helpers'
 import { guestTypeShowsRank } from '@/lib/validations/guest'
@@ -94,6 +95,7 @@ type PendingBlockOverride =
   | { kind: 'changeUnit'; newUnitId: string; conflicts: CalendarRoomBlock[] }
 
 export default function CalendarPage() {
+  const newYearSeason = useNewYearSeason()
   const calendarRef = useRef<FullCalendar>(null)
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -1443,6 +1445,7 @@ export default function CalendarPage() {
 
   return (
     <div className="h-full flex flex-col min-h-0 overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50/30 to-purple-50/30 dark:from-slate-950 dark:via-blue-950/20 dark:to-purple-950/20">
+      {newYearSeason && <NewYearFall />}
       {/* Offline banner — appears when offline or when pending outbox entries exist */}
       <div className="shrink-0">
         {!isViewerMode && (
@@ -1515,7 +1518,8 @@ export default function CalendarPage() {
       />
 
       {/* Full Calendar Widget — sole flex child that grows */}
-      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+      <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden">
+      {newYearSeason && <CalendarNewYearFrame />}
       <FullCalendarWidget
         ref={calendarRef}
         resources={resources}
