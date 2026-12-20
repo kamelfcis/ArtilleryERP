@@ -37,7 +37,7 @@ import { formatCurrency } from '@/lib/utils'
 import { useCalendarFilters } from '@/contexts/CalendarFilterContext'
 import '@/app/calendar/calendar-styles.css'
 import { CalendarFilterSheet } from '@/components/calendar/CalendarFilterSheet'
-import { NewYearBanner, useNewYearSeason } from '@/components/reservations/NewYearVibes'
+import { NewYearFall, useNewYearSeason } from '@/components/reservations/NewYearVibes'
 import FullCalendarWidget from '@/components/calendar/FullCalendarWidget'
 import { formatUnitDisplayLabel, getStatusColor } from '@/lib/utils/calendar-helpers'
 import { guestTypeShowsRank } from '@/lib/validations/guest'
@@ -1444,20 +1444,14 @@ export default function CalendarPage() {
   const calendarDataReady = !calendarDataLoading
 
   return (
-    <div className={newYearSeason
-      ? 'h-full flex flex-col min-h-0 overflow-hidden bg-gradient-to-br from-emerald-50 via-amber-50/40 to-rose-50/30 dark:from-slate-950 dark:via-emerald-950/20 dark:to-rose-950/20'
-      : 'h-full flex flex-col min-h-0 overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50/30 to-purple-50/30 dark:from-slate-950 dark:via-blue-950/20 dark:to-purple-950/20'}>
+    <div className="h-full flex flex-col min-h-0 overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50/30 to-purple-50/30 dark:from-slate-950 dark:via-blue-950/20 dark:to-purple-950/20">
+      {newYearSeason && <NewYearFall />}
       {/* Offline banner — appears when offline or when pending outbox entries exist */}
       <div className="shrink-0">
         {!isViewerMode && (
           <OfflineBanner onSyncRequest={handleManualSync} syncing={isSyncing} />
         )}
       </div>
-      {newYearSeason && (
-        <div className="shrink-0 px-3 pt-3 no-print">
-          <NewYearBanner />
-        </div>
-      )}
       {/* Conflict resolution sheet — opens automatically when sync conflicts are detected */}
       {!isViewerMode && (
       <ConflictResolutionSheet
