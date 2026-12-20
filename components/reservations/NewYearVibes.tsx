@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-/** Festive reservations look runs from 20 December through 7 January, local device date. */
+/** Festive look runs from 20 December through 7 January, local device date. */
 export function isNewYearSeason(now = new Date()): boolean {
   const month = now.getMonth()
   const day = now.getDate()
