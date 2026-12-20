@@ -40,6 +40,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { BulkActions } from '@/components/reservations/BulkActions'
+import { NewYearBanner, useNewYearSeason } from '@/components/reservations/NewYearVibes'
 import { LocationMultiSelect } from '@/components/filters/LocationMultiSelect'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Badge } from '@/components/ui/badge'
@@ -101,6 +102,7 @@ export default function ReservationsPage() {
   const restrictedBranchManager =
     hasRole('BranchManager' as any) && !hasRole('SuperAdmin' as any) && !elevatedOps
   const isRocketUser = isRocketScopedUser(user?.email)
+  const newYearSeason = useNewYearSeason()
   const { data: locations } = useLocations()
 
   const locationOptions = useMemo(() => {
@@ -268,8 +270,11 @@ export default function ReservationsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/30 dark:from-slate-950 dark:via-blue-950/20 dark:to-indigo-950/20">
+    <div className={newYearSeason
+      ? 'min-h-screen bg-gradient-to-br from-emerald-50 via-amber-50/40 to-rose-50/30 dark:from-slate-950 dark:via-emerald-950/20 dark:to-rose-950/20'
+      : 'min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/30 dark:from-slate-950 dark:via-blue-950/20 dark:to-indigo-950/20'}>
       <div className="p-6 space-y-6 max-w-7xl mx-auto">
+        {newYearSeason && <NewYearBanner />}
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -279,14 +284,18 @@ export default function ReservationsPage() {
         >
           <div className="flex items-center gap-4">
             <motion.div
-              className="p-4 rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-600 shadow-xl"
+              className={newYearSeason
+                ? 'p-4 rounded-2xl bg-gradient-to-br from-emerald-700 via-green-700 to-amber-600 shadow-xl'
+                : 'p-4 rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-600 shadow-xl'}
               animate={{ rotate: [0, 5, -5, 0] }}
               transition={{ duration: 4, repeat: Infinity, repeatDelay: 2 }}
             >
               <ClipboardList className="h-10 w-10 text-white" />
             </motion.div>
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent">
+              <h1 className={newYearSeason
+                ? 'text-4xl font-bold bg-gradient-to-r from-emerald-700 via-amber-600 to-rose-700 bg-clip-text text-transparent'
+                : 'text-4xl font-bold bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent'}>
                 الحجوزات
               </h1>
               <p className="text-muted-foreground mt-1">إدارة جميع الحجوزات</p>
