@@ -37,7 +37,7 @@ import { formatCurrency } from '@/lib/utils'
 import { useCalendarFilters } from '@/contexts/CalendarFilterContext'
 import '@/app/calendar/calendar-styles.css'
 import { CalendarFilterSheet } from '@/components/calendar/CalendarFilterSheet'
-import { NewYearFall, useNewYearSeason } from '@/components/reservations/NewYearVibes'
+import { CalendarNewYearFrame, NewYearFall, useNewYearSeason } from '@/components/reservations/NewYearVibes'
 import FullCalendarWidget from '@/components/calendar/FullCalendarWidget'
 import { formatUnitDisplayLabel, getStatusColor } from '@/lib/utils/calendar-helpers'
 import { guestTypeShowsRank } from '@/lib/validations/guest'
@@ -1518,7 +1518,8 @@ export default function CalendarPage() {
       />
 
       {/* Full Calendar Widget — sole flex child that grows */}
-      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+      <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden">
+      {newYearSeason && <CalendarNewYearFrame />}
       <FullCalendarWidget
         ref={calendarRef}
         resources={resources}

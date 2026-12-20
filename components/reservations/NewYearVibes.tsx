@@ -50,82 +50,125 @@ function Santa({ className }: { className?: string }) {
   )
 }
 
-const snow = [
-  { left: '4%', delay: '0s', duration: '9s', size: 3 },
-  { left: '11%', delay: '1.4s', duration: '11s', size: 2 },
-  { left: '18%', delay: '0.6s', duration: '8s', size: 4 },
-  { left: '27%', delay: '2.2s', duration: '10s', size: 2 },
-  { left: '36%', delay: '0.3s', duration: '12s', size: 3 },
-  { left: '45%', delay: '1.8s', duration: '9s', size: 2 },
-  { left: '54%', delay: '0.9s', duration: '11s', size: 3 },
-  { left: '63%', delay: '2.6s', duration: '8.5s', size: 2 },
-  { left: '72%', delay: '0.2s', duration: '10.5s', size: 4 },
-  { left: '81%', delay: '1.1s', duration: '9.5s', size: 2 },
-  { left: '89%', delay: '2s', duration: '8s', size: 3 },
-  { left: '96%', delay: '0.7s', duration: '11.5s', size: 2 },
-]
+type FallKind = 'tree' | 'santa' | 'text'
 
-const fallers = [
-  { kind: 'tree' as const, left: '8%', delay: '0s', duration: '14s' },
-  { kind: 'santa' as const, left: '22%', delay: '3s', duration: '16s' },
-  { kind: 'text' as const, left: '38%', delay: '1.2s', duration: '13s' },
-  { kind: 'tree' as const, left: '55%', delay: '5s', duration: '15s' },
-  { kind: 'santa' as const, left: '70%', delay: '2.2s', duration: '17s' },
-  { kind: 'text' as const, left: '84%', delay: '4.4s', duration: '14s' },
-  { kind: 'tree' as const, left: '93%', delay: '7s', duration: '16s' },
-]
+interface FallItem {
+  id: string
+  kind: FallKind | 'snow'
+  left: number
+  delay: number
+  duration: number
+  size: number
+  opacity: number
+}
+
+function randomBetween(min: number, max: number) {
+  return min + Math.random() * (max - min)
+}
+
+function buildFallItems(): FallItem[] {
+  const items: FallItem[] = []
+  for (let i = 0; i < 28; i += 1) {
+    items.push({
+      id: `snow-${i}`,
+      kind: 'snow',
+      left: randomBetween(1, 98),
+      delay: randomBetween(0, 8),
+      duration: randomBetween(8, 14),
+      size: randomBetween(2, 4.5),
+      opacity: randomBetween(0.35, 0.6),
+    })
+  }
+  const kinds: FallKind[] = ['tree', 'santa', 'text']
+  for (let i = 0; i < 18; i += 1) {
+    items.push({
+      id: `fall-${i}`,
+      kind: kinds[i % kinds.length],
+      left: randomBetween(2, 94),
+      delay: randomBetween(0, 10),
+      duration: randomBetween(12, 20),
+      size: randomBetween(18, 28),
+      opacity: randomBetween(0.22, 0.38),
+    })
+  }
+  return items
+}
 
 export function NewYearFall() {
+  const [items, setItems] = useState<FallItem[]>([])
+
+  useEffect(() => {
+    setItems(buildFallItems())
+  }, [])
+
   return (
-    <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden" aria-hidden="true">
-      <p className="ny-greeting absolute left-1/2 top-3 -translate-x-1/2 text-sm font-bold text-red-700 drop-shadow-sm">
+    <div className="pointer-events-none fixed inset-0 z-30 overflow-hidden" aria-hidden="true">
+      <p className="absolute left-1/2 top-3 -translate-x-1/2 text-xs font-semibold text-red-700/50">
         سنة سعيدة
       </p>
-      {snow.map((flake) => (
+      {items.map((item) => (
         <span
-          key={`snow-${flake.left}`}
-          className="ny-fall absolute top-[-12px] rounded-full bg-white/80 shadow-[0_0_4px_rgba(148,163,184,0.8)]"
-          style={{
-            left: flake.left,
-            width: flake.size,
-            height: flake.size,
-            animationDelay: flake.delay,
-            animationDuration: flake.duration,
-          }}
-        />
-      ))}
-      {fallers.map((item) => (
-        <span
-          key={`${item.kind}-${item.left}`}
+          key={item.id}
           className="ny-fall absolute top-[-48px]"
           style={{
-            left: item.left,
-            animationDelay: item.delay,
-            animationDuration: item.duration,
+            left: `${item.left}%`,
+            animationDelay: `${item.delay}s`,
+            animationDuration: `${item.duration}s`,
+            opacity: item.opacity,
+            width: item.kind === 'snow' ? undefined : item.size,
           }}
         >
-          {item.kind === 'tree' && <ChristmasTree className="h-8 w-7" />}
-          {item.kind === 'santa' && <Santa className="h-8 w-7" />}
+          {item.kind === 'snow' && (
+            <span
+              className="block rounded-full bg-white shadow-[0_0_4px_rgba(148,163,184,0.7)]"
+              style={{ width: item.size, height: item.size }}
+            />
+          )}
+          {item.kind === 'tree' && <ChristmasTree className="block" />}
+          {item.kind === 'santa' && <Santa className="block" />}
           {item.kind === 'text' && (
-            <span className="whitespace-nowrap text-xs font-bold text-red-700/90">سنة سعيدة</span>
+            <span className="whitespace-nowrap text-[11px] font-semibold text-red-700">سنة سعيدة</span>
           )}
         </span>
       ))}
       <style>{`
+        .ny-fall svg { width: 100%; height: auto; }
         .ny-fall {
           animation-name: ny-drop;
           animation-timing-function: linear;
           animation-iteration-count: infinite;
         }
         @keyframes ny-drop {
-          from { transform: translateY(-12px); opacity: 0; }
-          8% { opacity: 0.95; }
-          to { transform: translateY(110vh); opacity: 0.15; }
+          from { transform: translate3d(0, -12px, 0); }
+          to { transform: translate3d(12px, 110vh, 0); }
         }
         @media (prefers-reduced-motion: reduce) {
-          .ny-fall { animation: none; opacity: 0.8; top: 18px; }
+          .ny-fall { animation: none; top: 16px; }
         }
       `}</style>
+    </div>
+  )
+}
+
+export function CalendarNewYearFrame() {
+  const lights = Array.from({ length: 18 }, (_, index) => index)
+  return (
+    <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-xl" aria-hidden="true">
+      <div className="absolute inset-x-3 top-1 flex justify-between">
+        {lights.map((light) => (
+          <span
+            key={light}
+            className="h-1.5 w-1.5 rounded-full"
+            style={{
+              background: light % 3 === 0 ? '#dc2626' : light % 3 === 1 ? '#16a34a' : '#fbbf24',
+              opacity: 0.7,
+            }}
+          />
+        ))}
+      </div>
+      <ChristmasTree className="absolute bottom-2 left-2 h-8 w-7 opacity-30" />
+      <Santa className="absolute bottom-2 right-2 h-8 w-7 opacity-30" />
+      <div className="absolute inset-0 rounded-xl ring-1 ring-red-300/40" />
     </div>
   )
 }
